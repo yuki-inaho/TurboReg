@@ -35,7 +35,7 @@
 | 要求定義書 | `README.md` | プロジェクトの目的、Python API、C++ビルド、デモ、実験方法の一次資料です。独立した要求定義書はありません。 |
 | 要件定義書 | `pixi.toml`, `pixi.lock` | 再現可能なPython／CUDA／C++依存、pixiタスク、lock済みバージョンを定義します。 |
 | WBS / 進捗 | なし（リポジトリ内にWBSは未配置） | 進捗を新設する場合は、完了条件・検証コマンド・未解決事項を併記してください。 |
-| テスト資産 | `demo_data/`, `demo_py/`, `pixi.toml`の`verify-import`タスク | サンプル対応点・変換行列、Pythonデモ、import検証・ビルド検証に使用します。専用pytestスイートは現時点でありません。 |
+| テスト資産 | `tests/test_smoke.py`, `demo_data/`, `demo_py/`, `pixi.toml`の検証タスク | チェックイン済み対応点を使うpytest smoke test、Pythonデモ、import検証・ビルド検証に使用します。 |
 | 既知課題リスト | なし（リポジトリ内に課題一覧は未配置） | 課題を発見したら、再現手順・影響範囲・回避策・修正状況を作業記録またはIssueに残してください。 |
 | コア実装 | `turboreg/include/`, `turboreg/src/` | 剛体変換、対応点評価、モデル選択、TurboReg本体の実装です。 |
 | Pythonバインディング | `bindings/pybinding.cpp`, `bindings/setup.py` | Pybind11公開APIとPyTorch C++拡張のビルド定義です。 |
@@ -70,7 +70,7 @@
 以下を順番に実施すると、環境・ビルド・Python APIの理解を確認できます。
 
 1. **環境確認:** `pixi install --locked` と `pixi run verify-import` を実行し、PyTorchのバージョン、CUDA利用可否、`turboreg_gpu`のロード先を記録する。
-2. **Python APIスモーク:** `demo_data/000_fpfh_kpts_src.txt` と`000_fpfh_kpts_dst.txt`から256組を読み、CUDA Tensorとして`TurboRegGPU(256, 0.012, 32, 0.15, 0.1, "IN").run_reg(...)`を実行する。戻り値が4x4 Tensorであることを確認する。
+2. **pytestスモーク:** `pixi run smoke-test`を実行する。`tests/test_smoke.py`が`demo_data/000_fpfh_kpts_src.txt`と`000_fpfh_kpts_dst.txt`の先頭256組を使い、CUDA実行、4x4形状、有限値を検証する。
 3. **C++ビルド確認:** `pixi run build-cpp`を実行し、`build_cpp/demo_cpp/demo_corr_fpfh`が生成されることを確認する。別GPU環境では、先に`pixi.toml`の`CMAKE_CUDA_ARCHITECTURES`とCUDA compiler設定を確認する。
 
 ## 7. 運用ルール・変更管理
@@ -89,6 +89,7 @@
   - `pixi install`
   - `pixi run install-python`
   - `pixi run verify-import`
+  - `pixi run smoke-test`
   - `pixi run build-cpp`
   - `git diff --check`
 - **依存ライブラリ:** Python 3.11、PyTorch 2.5.1／CUDA 11.8、Eigen、pybind11、CMake、Ninja、NumPy、Open3D、scikit-learn、tyro。厳密な解決結果は`pixi.lock`を参照してください。

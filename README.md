@@ -84,9 +84,12 @@ The repository includes a `pixi.toml` with Python 3.11, CUDA 11.8-compatible PyT
 pixi install
 pixi run install-python
 pixi run verify-import
+pixi run smoke-test
 ```
 
 `pixi run verify-import` should print `cuda_available True` on a machine with a compatible NVIDIA driver. The Python extension itself is compiled as a C++ extension and does not require `nvcc`; the host CUDA toolkit is only needed for the optional CMake C++ build.
+
+`pixi run smoke-test` runs the pytest smoke test against the checked-in `demo_data/` correspondence files.
 
 To build the C++ library and demo from the same environment:
 

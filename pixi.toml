@@ -17,6 +17,7 @@ pybind11 = ">=2.11"
 pytorch = ">=2.4,<2.7"
 pytorch-cuda = "11.8.*"
 numpy = ">=1.26,<3"
+pytest = ">=8,<9"
 
 [activation.env]
 # The host image exports system libraries ahead of the pixi prefix.  NumPy and
@@ -31,4 +32,5 @@ tyro = ">=0.8,<1"
 [tasks]
 install-python = "python -m pip install --no-build-isolation --no-deps ./bindings"
 verify-import = "python -c \"import torch; import turboreg_gpu; print('torch', torch.__version__); print('cuda_available', torch.cuda.is_available()); print('turboreg_gpu', turboreg_gpu.__file__)\""
+smoke-test = { cmd = "pytest -q -m smoke", depends-on = ["install-python"] }
 build-cpp = "cmake -S . -B build_cpp -G Ninja -DBUILD_DEMO_CPP=ON -DBUILD_PYBIND=OFF -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc -DCMAKE_CUDA_ARCHITECTURES=89 -DCMAKE_PREFIX_PATH=\u0060python -c 'import torch; print(torch.utils.cmake_prefix_path)'\u0060 && cmake --build build_cpp"
