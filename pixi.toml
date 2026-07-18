@@ -28,6 +28,8 @@ LD_LIBRARY_PATH = "$CONDA_PREFIX/lib:$LD_LIBRARY_PATH"
 open3d = ">=0.18,<0.20"
 scikit-learn = ">=1.4,<2"
 tyro = ">=0.8,<1"
+pillow = ">=12.3.0, <13"
+pyyaml = "*"
 
 [tasks]
 install-python = "python -m pip install --no-build-isolation --no-deps ./bindings"

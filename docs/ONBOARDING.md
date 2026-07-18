@@ -11,7 +11,7 @@
   - Python拡張モジュール `turboreg_gpu` と `TurboRegGPU` クラス
   - `demo_py/` の3DMatch／FPFH実験・可視化スクリプト
 - **ビジネス背景・価値:** 学習モデルを使わず、対応点から高速かつロバストに剛体変換を推定します。READMEでは3DMatch・KITTI等での評価と、CPU／GPUを意識したプロジェクト方針が説明されていますが、現行の`TurboRegGPU`経路はCUDA前提です。主な技術的価値は、既存のPyTorch処理系からGPU上で登録処理を呼び出せることです。
-- **現時点の進捗サマリ:** pixi環境を追加済みです。`pixi install`でPython 3.11、CUDA 11.8系PyTorch、Eigen、CMake等を導入でき、`pixi run install-python`でPython拡張をビルドできます。現環境ではimport、GPUスモーク実行、CMakeのC++ビルド、CMake版Pythonバインディングのビルドを確認済みです。
+- **現時点の進捗サマリ:** pixi環境を追加済みです。`pixi install`でPython 3.11、CUDA 11.8系PyTorch、Eigen、CMake等を導入でき、`pixi run install-python`でPython拡張をビルドできます。現環境ではimport、GPUスモーク実行、CMakeのC++ビルド、CMake版Pythonバインディングのビルドを確認済みです。VGGT初期poseを使う逐次登録と、未マスク全画面RGB-D点群の融合スクリプトを追加しています。
 
 ## 2. クリティカルな要求・制約
 
@@ -39,6 +39,8 @@
 | 既知課題リスト | なし（リポジトリ内に課題一覧は未配置） | 課題を発見したら、再現手順・影響範囲・回避策・修正状況を作業記録またはIssueに残してください。 |
 | コア実装 | `turboreg/include/`, `turboreg/src/` | 剛体変換、対応点評価、モデル選択、TurboReg本体の実装です。 |
 | Pythonバインディング | `bindings/pybinding.cpp`, `bindings/setup.py` | Pybind11公開APIとPyTorch C++拡張のビルド定義です。 |
+| VGGT逐次整列 | `demo_py/sequential_vggt_registration.py`, `tests/test_sequential_vggt_registration.py` | VGGT poseを初期値にした隣接点群対応生成、TurboReg補正、安全ガード、実データsmokeです。 |
+| 未マスクRGB-D融合 | `demo_py/fuse_unmasked_vggt_rgbd.py`, `tests/test_fuse_unmasked_vggt_rgbd.py` | RGBとRGB整列depthの全有効画素をVGGT初期poseで融合する、マスク不要のスモーク可能な経路です。 |
 | CMakeビルド | `CMakeLists.txt`, `turboreg/CMakeLists.txt`, `bindings/CMakeLists.txt` | コア、C++デモ、CMake版Pythonモジュールのビルド定義です。 |
 
 ## 4. タスク境界（任せること / 任せないこと）
@@ -72,6 +74,8 @@
 1. **環境確認:** `pixi install --locked` と `pixi run verify-import` を実行し、PyTorchのバージョン、CUDA利用可否、`turboreg_gpu`のロード先を記録する。
 2. **pytestスモーク:** `pixi run smoke-test`を実行する。`tests/test_smoke.py`が`demo_data/000_fpfh_kpts_src.txt`と`000_fpfh_kpts_dst.txt`の先頭256組を使い、CUDA実行、4x4形状、有限値を検証する。
 3. **C++ビルド確認:** `pixi run build-cpp`を実行し、`build_cpp/demo_cpp/demo_corr_fpfh`が生成されることを確認する。別GPU環境では、先に`pixi.toml`の`CMAKE_CUDA_ARCHITECTURES`とCUDA compiler設定を確認する。
+4. **VGGT逐次整列smoke:** `TURBOREG_VGGT_SMOKE_SESSION`と`TURBOREG_VGGT_SMOKE_ALIGNMENT`を設定し、`pixi run python -m pytest -q -m real_data -s tests/test_sequential_vggt_registration.py`を実行する。先頭3フレームの対応生成、TurboReg補正、融合PLY、pose NPZを確認する。
+5. **未マスクRGB-D融合smoke:** `VGGT_RGBD_FUSION_SMOKE_SESSION`と`VGGT_RGBD_FUSION_SMOKE_POSES`を設定し、`pixi run python -m pytest -q -m real_data -s tests/test_fuse_unmasked_vggt_rgbd.py`を実行する。2フレームの全画面RGB-D点群、VGGT初期pose、voxel融合PLYを確認する。
 
 ## 7. 運用ルール・変更管理
 
@@ -84,7 +88,7 @@
 
 ### 付録: 参考情報
 
-- **主要リポジトリ/ディレクトリ:** `/home/kasm-user/Desktop/TurboReg`（GitHub: `yuki-inaho/TurboReg`）
+- **主要リポジトリ/ディレクトリ:** リポジトリルート（GitHubのリモート設定を参照）。
 - **代表的なコマンド:**
   - `pixi install`
   - `pixi run install-python`

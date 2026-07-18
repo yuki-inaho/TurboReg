@@ -148,6 +148,48 @@ reger = turboreg_gpu.TurboRegGPU(
 trans = reger.run_reg(kpts_src, kpts_dst)
 ```
 
+### Sequential registration with VGGT initial poses
+
+`demo_py/sequential_vggt_registration.py` refines camera-frame masked RGB-D point clouds sequentially. It uses per-frame poses from the VGGT chunk-alignment workflow as initial transforms, constructs reciprocal nearest-neighbor correspondences between adjacent frames, and passes those correspondences to TurboRegGPU. RANSAC and loop closure are not used.
+
+```bash
+pixi run install-python
+pixi run python demo_py/sequential_vggt_registration.py \
+  --session-dir /path/to/standardized/session \
+  --vggt-alignment-dir /path/to/vggt/initial/alignment \
+  --output-dir /path/to/output
+```
+
+The default guard requires at least 128 reciprocal correspondences, at least 1% correspondence-RMSE improvement, and a correction within 30 mm / 3 degrees. Rejected edges fall back to the VGGT relative pose so that one weak registration does not corrupt all following frames. Outputs include frame-wise aligned PLY files, a fused 5 mm PLY, corrected camera-to-global poses in CSV/JSON, camera-to-global and global-to-camera arrays in NPZ, and a JSON summary with edge decisions and trajectory-linearity metrics.
+
+This workflow is appropriate when acquisition is sequential and approximately linear with no revisits. It still accumulates relative-transform error: without loop closure there is no independent constraint on the final endpoint. Use known robot motion, an endpoint reference, or a global line/axis prior when absolute long-range trajectory accuracy matters.
+
+### Full-frame RGB-D fusion with VGGT initial poses
+
+`demo_py/fuse_unmasked_vggt_rgbd.py` creates color point clouds from every valid pixel of RGB and RGB-aligned depth, without applying a foreground mask. It normalizes the first VGGT `camera_to_global` pose to the origin, transforms each camera-frame cloud into that coordinate frame, and fuses the result with a voxel grid.
+
+```bash
+pixi run python demo_py/fuse_unmasked_vggt_rgbd.py \
+  --session-dir /path/to/standardized/session \
+  --vggt-pose-npz /path/to/vggt_initial_pose_alignment.npz \
+  --output-dir /path/to/output \
+  --max-frames 10 \
+  --voxel-size-m 0.0025
+```
+
+The inputs must provide `rgb/`, RGB-aligned `mapped_depth_dense/`, and `camera_parameters/rgb_camera_param.yaml`. The output directory contains one fused binary PLY, the normalized poses used for the fusion, and a JSON summary. Use `--max-frames 2` as a quick real-data smoke test before increasing the frame count.
+
+Multiple corrected scene outputs can be combined into one 2.5 mm voxel PLY with bounded batch memory. This assumes that every scene's first VGGT camera represents the same physical coordinate frame.
+
+```bash
+pixi run python demo_py/merge_corrected_scenes.py \
+  --registration-output-dir /path/to/scene-1/output \
+  --registration-output-dir /path/to/scene-2/output \
+  --output-ply /path/to/all_scenes_voxel_0025m.ply \
+  --voxel-size-m 0.0025 \
+  --max-clouds 100
+```
+
 To run the demo:
 
 ```bash
