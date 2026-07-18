@@ -76,6 +76,26 @@ Here's a general comparison of TurboReg with existing methods:
 
 > Note: The Python API of TurboReg is implemented in C++ and exposed via PyBind11, offering C++-level performance within Python.
 
+#### Pixi (recommended)
+
+The repository includes a `pixi.toml` with Python 3.11, CUDA 11.8-compatible PyTorch, Eigen, and the demo dependencies. Install the environment and build the Python extension with:
+
+```bash
+pixi install
+pixi run install-python
+pixi run verify-import
+```
+
+`pixi run verify-import` should print `cuda_available True` on a machine with a compatible NVIDIA driver. The Python extension itself is compiled as a C++ extension and does not require `nvcc`; the host CUDA toolkit is only needed for the optional CMake C++ build.
+
+To build the C++ library and demo from the same environment:
+
+```bash
+pixi run build-cpp
+```
+
+The default CMake task targets compute capability 8.9 (RTX 4090); edit the `CMAKE_CUDA_ARCHITECTURES` value in `pixi.toml` for another GPU.
+
 Create a Python virtual environment and install PyTorch (with CUDA support):
 
 ```bash
@@ -91,7 +111,7 @@ pip install open3d tyro
 # Install PyTorch (select the appropriate version for your CUDA setup from https://pytorch.org/)
 pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
 ````
-Install TurboReg by running:
+Install TurboReg by running (the pixi workflow above is the reproducible repository setup):
 
 ```bash
 cd bindings
@@ -137,7 +157,7 @@ python o3d_fpfh.py
 
 #### 🔧 Dependencies
 
-* CMake ≥ 3.10
+* CMake ≥ 3.24
 * LibTorch (No independent installation required; use directly within your Python virtual environment (i.e., turboreg))
 
 > GPU version uses **LibTorch** from the Python virtual environment.

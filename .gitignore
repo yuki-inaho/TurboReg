@@ -1,6 +1,8 @@
 # Build
 build/
 build_/
+build_cpp/
+.pixi/
 *.so
 *.pyc
 *.pyo

@@ -12,13 +12,15 @@ find_package(Torch REQUIRED)
 
 # Eigen
 find_package(Eigen3 REQUIRED)
-include_directories(${EIGEN3_INCLUDE_DIR})
 
 # TurboReg Core Library
-include_directories(turboreg/include)
 add_subdirectory(turboreg)
 
 # Demos
 if (BUILD_DEMO_CPP)
     add_subdirectory(demo_cpp)
+endif()
+
+if (BUILD_PYBIND)
+    add_subdirectory(bindings)
 endif()
