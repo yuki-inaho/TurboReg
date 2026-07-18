@@ -1,10 +1,13 @@
 # Build
 build/
 build_/
+build_cpp/
+.pixi/
 *.so
 *.pyc
 *.pyo
 __pycache__/
+.pytest_cache/
 *.egg-info/
 
 # IDE
@@ -27,3 +30,19 @@ tmp.py
 test_issue/
 
 turboreg_python
+
+# Local RGB-D datasets and generated fusion artifacts
+data/
+outputs/
+output/
+aligned_masked_clouds/
+corrected_camera_to_global.csv
+corrected_camera_to_global.json
+turboreg_sequential_poses.npz
+*_turboreg_aligned.ply
+fused_masked_turboreg_sequential.ply
+*turboreg_corrected_voxel_*.ply
+*turboreg_corrected_voxel_*.summary.json
+fused_unmasked_rgbd_vggt_initial_pose_voxel_*.ply
+fused_unmasked_rgbd_vggt_initial_pose_voxel_*.summary.json
+unmasked_rgbd_vggt_initial_poses.npz

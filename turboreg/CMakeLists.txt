@@ -6,5 +6,15 @@ add_library(turboreg SHARED
     src/utils_pcr.cpp
     src/model_selection.cpp
 )
-target_link_libraries(turboreg "${TORCH_LIBRARIES}")
 
+target_include_directories(turboreg
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(turboreg
+    PUBLIC
+        Eigen3::Eigen
+    PRIVATE
+        "${TORCH_LIBRARIES}"
+)
